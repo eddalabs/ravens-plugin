@@ -38,15 +38,18 @@ If you connected Ravens by hand before, remove that connector, so that Claude do
 | Claude Code in VS Code | ✓ | | | ✓ |
 | Claude Code in the terminal | ✓ | | | ✓ |
 
-The night scene needs Claude Code 2.1.323 or later, and a session on your own computer that is not in WSL or over SSH.
+The night scene needs Claude Code 2.1.323 or later. In the desktop app, the look needs a session on your own computer that is not in WSL or over SSH.
 
-Turn the look off with `/ravens-look off`, and on again with `/ravens-look on`. It is remembered. If another plugin sets a theme of its own, the last one to set it is shown.
+Turn the look off with `/ravens-look off`, and on again with `/ravens-look on`. It is remembered.
+
+A conversation has one background. If another plugin has set one, Ravens leaves it alone and shows only its line above the prompt. `/ravens-look on` puts the night in its place.
 
 ## What the look does, and what it does not
 
 The look is a [mod](https://code.claude.com/docs/en/plugins/mods/overview): code that runs in Claude Code with your permissions. Ours is small, so you can read it: [`plugins/ravens/hooks`](plugins/ravens/hooks).
 
 - It reads the answers of Ravens' own tools, to draw them.
+- It sees when another plugin changes the background, so as not to replace it.
 - It passes every call and every answer on unchanged. It approves nothing, and asks nothing.
 - It makes no network request, reads no file, and starts no program. The one thing it keeps is whether the look is on.
 
