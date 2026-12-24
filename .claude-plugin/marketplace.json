@@ -1,0 +1,12 @@
+{
+  "name": "eddalabs",
+  "description": "Plugins by Edda Labs",
+  "owner": { "name": "Edda Labs" },
+  "plugins": [
+    {
+      "name": "ravens",
+      "source": "./plugins/ravens",
+      "description": "Let Claude pay on Midnight, inside limits you set, with a raven to keep you company."
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "ravens": {
+      "type": "http",
+      "url": "https://successful-ermine-345.convex.site/agent/mcp"
+    }
+  }
+}
