@@ -6,7 +6,7 @@
     {
       "name": "ravens",
       "source": "./plugins/ravens",
-      "description": "Let Claude pay on Midnight, inside limits you set, with a raven to keep you company."
+      "description": "For Claude Code: let Claude pay on Midnight, inside limits you set, with a raven to keep you company."
     }
   ]
 }

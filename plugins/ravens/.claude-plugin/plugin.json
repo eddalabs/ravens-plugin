@@ -1,7 +1,7 @@
 {
   "name": "ravens",
-  "version": "0.1.1",
-  "description": "Let Claude pay on Midnight, inside limits you set. Brings the Ravens connector, its guide, and a night scene in Claude Code while Ravens is at work.",
+  "version": "0.1.2",
+  "description": "For Claude Code: let Claude pay on Midnight, inside limits you set. Brings the Ravens connector, its guide, and a night scene while Ravens is at work.",
   "author": { "name": "Edda Labs" },
   "homepage": "https://ravens.eddalabs.io",
   "repository": "https://github.com/eddalabs/ravens-plugin",

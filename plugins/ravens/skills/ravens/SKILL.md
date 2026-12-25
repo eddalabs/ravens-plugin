@@ -18,6 +18,6 @@ The guide itself lives with Ravens, so that it is always the one of today. Read 
 4. Speak of Passport, accounts, and the vault to an admin only. To anyone else it is "the workspace" and "your allowance".
 5. Prefer `show` over a long list in words, where the app draws cards.
 
-If the connector is not signed in yet, tell the user to connect Ravens: in Claude Code with `/mcp`, and on claude.ai in the plugin's connectors.
+If the connector is not signed in yet, tell the user to connect Ravens: in Claude Code with `/mcp`.
 
 In Claude Code, this plugin draws a night scene and a line above the prompt while Ravens is at work. If the user wants it off or on, tell them to run `/ravens-look off` or `/ravens-look on`.
