@@ -14,8 +14,11 @@ const WORDS = { sending: 'Sending', asks: 'Waits for an answer:', paid: 'Paid', 
 const COLORS = { sending: 'cyan', asks: 'yellow', paid: 'green', refused: 'red' }
 
 let look = true
-/** The scene is up, and this mod put it there. */
-let up = false
+/**
+ * Whose theme the session shows: this mod's name, another mod's, or null for none. A session has one
+ * theme, and any mod may replace or clear it, so every such call is followed (`theme.set` below).
+ */
+let shown = null
 let place = null
 let placeAt = 0
 let payment = null
@@ -37,13 +40,16 @@ function follow($, next) {
   })
 }
 
-async function raise($) {
-  if (up || !look) return
-  up = true
+/** Shows the night. What another mod shows is left alone, unless the user asked for the night. */
+async function raise($, asked = false) {
+  if (!look || (shown && !asked)) return
+  const before = shown
+  shown = $.plugin.name
   try {
     await $.theme.set({ backdrop: { scene: SCENE, glass: { blur: 14, opacity: 0.6 } }, overrideColorScheme: 'dark' })
   } catch {
     // An app that draws none: the line above the prompt is enough.
+    if (shown === $.plugin.name) shown = before
   }
 }
 
@@ -63,13 +69,27 @@ export function register(on) {
     const want = e.args?.trim().toLowerCase()
     look = want === 'on' ? true : want === 'off' ? false : !look
     await $.store.set('look', look ? 'on' : 'off')
-    if (look) await raise($)
-    else if (up) {
-      up = false
+    if (look) await raise($, true)
+    else if (shown === $.plugin.name) {
+      // Clearing takes away whatever stands, so only a night of our own is cleared.
       await $.theme.clear()
+      shown = null
     }
     redraw($)
     return { text: look ? 'The look of Ravens is on.' : `The look of Ravens is off. Bring it back with /${COMMAND}.` }
+  })
+
+  // Another mod's calls pass here as they are. A call it was refused, or that failed, changed nothing.
+  on('theme.set', async ($, e, next) => {
+    const result = await next(e)
+    if (result?.deny === undefined) shown = next.origin.plugin
+    return result
+  })
+
+  on('theme.clear', async ($, e, next) => {
+    const result = await next(e)
+    if (result?.deny === undefined) shown = null
+    return result
   })
 
   on('tool.call', { tool: TOOL }, async ($, e, next) => {

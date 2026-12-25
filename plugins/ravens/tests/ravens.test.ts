@@ -130,6 +130,47 @@ test('off is off, is kept, and takes the night away', async ($, on) => {
   expect(seen.themes).toHaveLength(1)
 })
 
+/** Another plugin that sets a background of its own, and takes it away. */
+const other = {
+  name: 'other',
+  register(on: any) {
+    on('command.run', { command: 'paint' }, async ($: any) => (await $.theme.set({ backdrop: { scene: 'lagoon' } }), { text: 'painted' }))
+    on('command.run', { command: 'plain' }, async ($: any) => (await $.theme.clear(), { text: 'plain' }))
+  },
+}
+const scenes = (seen: { themes: any[] }) => seen.themes.map(theme => theme.backdrop.scene)
+const run = ($: any, command: string, args = '') => $.command.run({ command, args })
+
+test('leaves the background of another plugin alone', { plugins: [other] }, async ($, on) => {
+  const { seen } = app(on, { [STATUS]: said({ access: 'active', workspace: 'Edda' }) })
+  await start($)
+  await run($, 'paint')
+  await $.tool.call({ tool: STATUS, tool_use_id: 'a' })
+  expect(scenes(seen)).toEqual(['lagoon'])
+  expect(await has($, /^Edda$/)).toBe(true)
+  await run($, 'ravens-look', 'off')
+  expect(seen.cleared).toBe(0)
+  // Once the other is gone, the night may come.
+  await run($, 'ravens-look', 'on')
+  await run($, 'paint')
+  await run($, 'plain')
+  await $.tool.call({ tool: STATUS, tool_use_id: 'b' })
+  expect(scenes(seen)).toEqual(['lagoon', 'ravens-night', 'lagoon', 'ravens-night'])
+})
+
+test('on brings the night back after another plugin replaced it', { plugins: [other] }, async ($, on) => {
+  const { seen } = app(on, { [STATUS]: said({ access: 'active', workspace: 'Edda' }) })
+  await start($)
+  await $.tool.call({ tool: STATUS, tool_use_id: 'a' })
+  await run($, 'paint')
+  await $.tool.call({ tool: STATUS, tool_use_id: 'b' })
+  expect(scenes(seen)).toEqual(['ravens-night', 'lagoon'])
+  await run($, 'ravens-look', 'on')
+  expect(scenes(seen)).toEqual(['ravens-night', 'lagoon', 'ravens-night'])
+  await run($, 'ravens-look', 'off')
+  expect(seen.cleared).toBe(1)
+})
+
 test('reads only what it knows', () => {
   expect(answerOf('Running in the background')).toBe(null)
   expect(answerOf([{ type: 'text', text: '{"a":1}' }])).toEqual({ a: 1 })
