@@ -1,35 +1,58 @@
-# Ravens for Claude Code
+# Ravens for Claude
 
 ![A raven on a branch under the moon](docs/calm.jpg)
 
-Let Claude Code pay for you on [Midnight](https://midnight.network), inside limits you set. This plugin brings [Ravens](https://ravens.eddalabs.io) to Claude Code in one step:
+Let Claude pay for you on [Midnight](https://midnight.network), inside limits you set. This plugin brings [Ravens](https://ravens.eddalabs.io) to Claude and Claude Code:
 
 - **The connector.** Claude can see what it may spend, pay, and ask for more.
 - **The guide.** Claude knows how to use Ravens for an admin, an approver, a member, or a viewer, and answers questions about it.
-- **The look.** A night with a raven comes up behind the conversation the first time Ravens is used. The raven flies while a payment is under way, and a line above the prompt says what is left to spend.
+- **The look, in Claude Code.** A night with a raven comes up behind the conversation the first time Ravens is used. The raven flies while a payment is under way, and a line above the prompt says what is left to spend.
 
 > Ravens is in preview. It runs on Midnight's test network, with test money only.
 
-## Install
+## Plugin or connector?
+
+**The connector alone** is the easy way, and has all of Ravens: the [Connect page](https://ravens.eddalabs.io/connect) adds it to Claude in one press, and gives its address for any other agent.
+
+**The plugin** is for power users of Claude and Claude Code. It brings the same connector with the guide and the look, and is where new skills will come.
+
+With both, Claude shows Ravens once.
+
+## Install in Claude
+
+On the web or in the desktop app:
+
+1. Open [Customize > Plugins](https://claude.ai/customize/plugins). Press **Add**, then **Add marketplace**, and enter `eddalabs/ravens-plugin`.
+2. Add **Ravens** from the list.
+3. Open Ravens there, then its **Connectors** tab. Press **Add**, then **Connect**, and sign in.
+
+Do not stop before step 3: Claude [adds a plugin without its connector](https://claude.com/docs/plugins/overview#bundled-connectors), and Ravens has no tools until it is connected. On a Team or Enterprise plan, an Owner may have to add the connector first.
+
+The plugin is then on your account, also on your phone, in Cowork, and in Claude Code.
+
+## Install in Claude Code
 
 ```
-claude plugin marketplace add eddalabs/ravens-plugin
-claude plugin install ravens@eddalabs
+claude plugin install ravens --marketplace eddalabs/ravens-plugin
 ```
 
 Start a new session, run `/mcp`, and sign in to `ravens`.
 
-**In Claude, on the web, the desktop, or the phone,** this plugin does not work. Add Ravens as a connector instead: the [Connect page](https://ravens.eddalabs.io/connect) does it in one press.
-
-If you connected Ravens by hand in Claude Code before, remove that connector, so that Claude does not see it twice.
+- Before version 2.1.292, run `claude plugin marketplace add eddalabs/ravens-plugin` first, then `claude plugin install ravens@eddalabs`.
+- To get new versions on their own, run `/plugin`, open **Marketplaces**, pick `eddalabs`, and turn on auto-update.
+- If the desktop app's Code tab shows no way to sign in, run `claude mcp login plugin:ravens:ravens` in a terminal.
 
 ## Where you see what
 
 | | Connector and guide | Night scene | Line above the prompt |
 | :- | :-: | :-: | :-: |
+| Claude on the web, the desktop, and the phone | ✓ | | |
+| Cowork | ✓ | | |
 | Claude Code in the terminal | ✓ | | ✓ |
 | Claude Code in VS Code | ✓ | | ✓ |
 | Claude desktop app, Code tab | ✓ | ✓ | ✓ |
+
+In Claude's chats, Ravens draws cards for payments, approvals, and people. They come with the connector.
 
 The night scene needs Claude Code 2.1.323 or later. In the desktop app, the look needs a session on your own computer that is not in WSL or over SSH.
 
@@ -51,9 +74,11 @@ This repository holds no secret. What Claude may spend is decided by the limits 
 ## Develop
 
 ```
-claude plugin validate .
+claude plugin validate . && claude plugin validate plugins/ravens
 cd plugins/ravens && claude plugin test
 claude --plugin-dir ./plugins/ravens
 ```
 
 To release, raise `version` in `plugins/ravens/.claude-plugin/plugin.json`.
+
+Claude's chats and Cowork refuse a plugin with a top-level `bin/` folder, and chats run no hooks. Keep the scripts of a skill in the skill's own folder.
